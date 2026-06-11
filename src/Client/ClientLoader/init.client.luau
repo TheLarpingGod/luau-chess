@@ -2,7 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
-local plr = Players.LocalPlayer :: Player
+local plr = Players.LocalPlayer
 
 if not game:IsLoaded() then	game.Loaded:Wait() end
 

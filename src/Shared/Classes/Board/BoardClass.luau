@@ -39,8 +39,7 @@ local function GenMoves
 	
 	local moves = {}
 	for _, direction in Directions[name] do
-		local dtype = direction.type
-		local addToListIfLegal = if isRTS and dtype == "attack" then moveTypes["both"] else moveTypes[dtype]
+		local addToListIfLegal = if isRTS and direction.type == "attack" then moveTypes["both"] else moveTypes[direction.type]
 		local offX = absX + direction.offX
 		local offY = absY + if direction.sideBased then direction.offY * tY else direction.offY
 		

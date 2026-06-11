@@ -26,8 +26,8 @@ local function Click(InputObject: InputObject)
             
             local name = tonumber(Target.Name) :: number
             Board:SelectSquare(if name < 65536 then Board.piecesId[name].pos else name, Match)
+            -- ID less than 65536 means its a piece, otherwise its a square
         end
-        --Instance.new("Part", workspace).Position = raycastResult.Position
     end
 end
 
