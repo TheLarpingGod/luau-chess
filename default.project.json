@@ -1,0 +1,32 @@
+{
+  "name": "MyGame",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedStorage": {
+      "$path": "src/Shared",
+      "$ignoreUnknownInstances": true,
+      "PieceModels": {
+        "$className": "Folder"
+      }
+    },
+
+    "ServerScriptService": {
+      "$path": "src/Server"
+    },
+
+    "ServerStorage": {
+      "Services": {
+        "$path": "src/ServerServices"
+      }
+    },
+
+    "ReplicatedFirst": {
+      "$path": "src/Client"
+    }
+  },
+  "syncbackRules": {
+    "syncUnscriptable": true,
+    "syncCurrentCamera": false
+  }
+}
