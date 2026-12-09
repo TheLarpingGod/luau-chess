@@ -48,5 +48,6 @@ local function runBenchmark()
 end
 
 if ENABLED then
+	task.wait(3)
 	runBenchmark()
 end
