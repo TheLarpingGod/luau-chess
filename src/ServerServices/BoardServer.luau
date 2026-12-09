@@ -34,6 +34,7 @@ function BoardClass:AddPiece(name, pos, team)
 
 	self.piecesId[self.n] = piece
 	self.piecesPos[pos] = piece
+	self.occ[(pos % 65536 - 1) * self.size.x + pos // 65536] = team
 	self.n += 1
 end
 
@@ -45,6 +46,7 @@ function BoardService.fromFEN(FEN:string)
 
 	self.piecesId = {}
 	self.piecesPos = {}	
+	self.occ = table.create(64, false) :: {BoardTypes.team | false}
 	
 	self.n = 1
 	self.turn = data[2]

@@ -101,6 +101,7 @@ function BoardClass:AddPiece(id, name, team, pos)
 
     self.piecesId[id] = Piece
     self.piecesPos[pos] = Piece
+    self.occ[(pos % 65536 - 1) * self.size.x + pos // 65536] = team
 end
 
 function BoardClass:RenderPiece(Piece:BoardTypes.Piece, id:number, SkinPack:Folder?)
@@ -190,6 +191,7 @@ function BoardService.new(PiecesString:string, turn:string, sizeX:number, SizeY:
 
     local PiecesIds = {} :: {[number]:BoardTypes.Piece}
     local PiecesPos = {} :: {[number]:BoardTypes.Piece}
+    local occ = table.create(sizeX * SizeY, false) :: {BoardTypes.team | false}
 
     for _, PieceString in PiecesString:split(";") do
         local PieceData = PieceString:split("|")
@@ -198,17 +200,20 @@ function BoardService.new(PiecesString:string, turn:string, sizeX:number, SizeY:
 
         local Piece = {} :: BoardTypes.Piece
         Piece.name = name
-        Piece.team = PieceData[4] :: BoardTypes.team
+        local team = PieceData[4] :: BoardTypes.team
+        Piece.team = team
         local pos = tonumber(PieceData[3]) :: number
         Piece.pos = pos
         Piece.id = id
 
         PiecesPos[pos] = Piece
         PiecesIds[id] = Piece
+        occ[(pos % 65536 - 1) * sizeX + pos // 65536] = team
     end
 
     self.piecesId = PiecesIds
     self.piecesPos = PiecesPos
+    self.occ = occ
     self.CanMoveTo = {}
     return self
 end

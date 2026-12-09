@@ -24,6 +24,7 @@ export type MoveName = boolean  -- true = common move
 export type BoardShared = {
 	piecesId:{[number]:Piece},
 	piecesPos:{[number]:Piece},
+	occ:{team | false},
 	
 	turn:string,
 	castling:{[team]:{k:boolean, q:boolean}},
