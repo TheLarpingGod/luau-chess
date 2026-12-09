@@ -5,8 +5,8 @@ local ServerStorage = game:GetService("ServerStorage")
 local BoardTypes = require(ReplicatedStorage.Types.BoardTypes)
 local BoardServer = require(ServerStorage.Services.BoardServer)
 
-local ENABLED = false
-local ITERATIONS = 100_000
+local ENABLED = true
+local ITERATIONS = 1_000_000
 local BENCHMARK_FEN = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
 
 local clock = os.clock
