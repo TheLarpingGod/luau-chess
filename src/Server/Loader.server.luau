@@ -37,9 +37,9 @@ end
 NetworkServer.Start()
 
 Players.PlayerAdded:Connect(function(plr)
-	local succes, result = pcall(DataLoader.LoadData, plr)
+	local success, result = pcall(DataLoader.LoadData, plr)
 	
-	if not succes then plr:Kick("Unable to load data. Please use another server."); error(result); return end
+	if not success then plr:Kick("Unable to load data. Please use another server."); error(result); return end
 	
 	local id = plr.UserId
 	ServerData.PlayerDataTemp[id] = {

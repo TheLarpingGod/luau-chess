@@ -8,26 +8,25 @@ local NetworkServer = require(ServerStorage.Services.NetworkServer)
 local ServerData = require(ServerStorage.Services.ServerData)
 
 --Variables
-local OngoingMathes = ServerData.OngoingMathes
+local OngoingMatches = ServerData.OngoingMatches
 
 --Main
 NetworkServer.BindToPacket("Move", function(PlrInstance:Player, MId:string, PId:number, pos:number, moveName:BoardTypes.MoveName)
     --Validating Request
-    local Match = OngoingMathes[MId]
+    local Match = OngoingMatches[MId]
     if not Match then PlrInstance:Kick("Malformed request");error('Malformed "Move" request (MId)',0) end
 
     local plr = Match.Players[PlrInstance.UserId]
-    if not plr then PlrInstance:Kick("Bro thinks he is part of the team😂");error('Bro is NOT on the team',0) end
+    if not plr then PlrInstance:Kick("Invalid team assignment");error("Player is not assigned to this match",0) end
 
     local Board = Match.Board
     local Piece = Board.piecesId[PId]
     if not Piece then PlrInstance:Kick("Malformed request");error('Malformed "Move" request (PId)',0) end
 
     local rules = Match.Rules
-    print(Piece)
 
     if rules.Players > 1 and plr.Team ~= Piece.team then
-        PlrInstance:Kick("Bro is NOT him😂");error('Requested to move a piece from different team',0)
+        PlrInstance:Kick("Unauthorized action");error('Requested to move a piece from different team',0)
     end
     
     if not rules.NoTurns and Board.turn ~= Piece.team then
@@ -38,11 +37,6 @@ NetworkServer.BindToPacket("Move", function(PlrInstance:Player, MId:string, PId:
     if type(pos) ~= "number" then PlrInstance:Kick("Malformed request"); error('Malformed "Move" request (pos)',0) end
     
     --TODO: Validate if move even legal
-
-    if Board.enPassant == pos then
-        warn(PlrInstance.Name .. " ENPASSANTED!!!!!")
-        --TODO: Give a frickin badge for ts
-    end
 
     MatchServer.MakeMove(Match, PId, pos, moveName)
 end)

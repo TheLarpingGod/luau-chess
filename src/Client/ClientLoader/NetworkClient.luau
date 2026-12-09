@@ -14,7 +14,7 @@ end
 
 function NetworkClient.BindToPacket(PacketName:string, func:(...any) -> ()):RBXScriptConnection
 	local Remote = Packets[PacketName] :: RemoteEvent
-	if not Remote then error(`Packet with the name of {PacketName} is not valid, cosider registering it first (from server side).`, 0) end
+	if not Remote then error(`Packet with the name of {PacketName} is not valid, consider registering it first (from server side).`, 0) end
 
 	return Remote.OnClientEvent:Connect(func)
 end

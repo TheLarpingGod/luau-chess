@@ -6,5 +6,5 @@ local Template = require(script.Templates)
 return {
 	PlayerData = {} :: {[number]:Template.PlayerData},
 	PlayerDataTemp = {} :: {[number]:Template.PlayerDataTemp},
-	OngoingMathes = {} :: {[string]:ServerTypes.Match}
+	OngoingMatches = {} :: {[string]:ServerTypes.Match}
 }

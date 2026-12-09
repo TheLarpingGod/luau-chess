@@ -24,9 +24,6 @@ function DataLoader.SaveData(id:number)
 	if not PlayersDataTemp[id].loaded then return end
 	
 	--local PlayerData = PlayersData[id]
-	
-	print(PlayersData)
-	
 	--MainDataStore:SetAsync(id, PlayersData[id])
 end
 

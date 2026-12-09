@@ -22,7 +22,7 @@ local TeamColors = {
 
 local CF = CFrame.new
 
-local PieceSkins = ReplicatedStorage.PieceModels :: Folder
+local PieceSkins = ReplicatedStorage:FindFirstChild("PieceModels") :: Folder?
 
 local Highlights3D = Instance.new("Folder")
 local SquareHighlightCircle = Instance.fromExisting(Util.Part)
@@ -40,11 +40,34 @@ do
     end
 end
 
+local function CreateFallbackPiece(name:BoardTypes.PieceName, team:BoardTypes.team): BasePart
+    local part = Instance.fromExisting(Util.Part)
+    part.Size = Vector3.new(1.2, 1.4, 1.2)
+    part.Material = Enum.Material.SmoothPlastic
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Size = UDim2.fromScale(1.4, 1.4)
+    billboard.StudsOffset = Vector3.new(0, 0.1, 0)
+    billboard.AlwaysOnTop = false
+    billboard.MaxDistance = 120
+    billboard.Parent = part
+
+    local label = Instance.new("TextLabel")
+    label.BackgroundTransparency = 1
+    label.Size = UDim2.fromScale(1, 1)
+    label.Text = string.upper(name)
+    label.TextScaled = true
+    label.Font = Enum.Font.GothamBold
+    label.TextColor3 = if team == "w" then Color3.fromRGB(25, 25, 25) else Color3.fromRGB(240, 240, 240)
+    label.Parent = billboard
+
+    return part
+end
+
 
 --Board Class Functions
 
 function BoardClass:DestroyPiece(PId:number)
-    print(PId)
     self:RemovePiece(PId)
     local Model = self.Model
     if Model then
@@ -80,14 +103,12 @@ function BoardClass:AddPiece(id, name, team, pos)
     self.piecesPos[pos] = Piece
 end
 
-function BoardClass:RenderPiece(Piece:BoardTypes.Piece, id:number, SkinPack:Folder)
+function BoardClass:RenderPiece(Piece:BoardTypes.Piece, id:number, SkinPack:Folder?)
     local name = Piece.name
     local team = Piece.team
     if self.Model then
-        -- TODO: make an actual models 
-        local PieceModel = SkinPack:FindFirstChild(name) :: BasePart
-        if not PieceModel then error("No model for "..name) end
-        PieceModel = PieceModel:Clone()
+        local template = if SkinPack then SkinPack:FindFirstChild(name) :: BasePart? else nil
+        local PieceModel: BasePart = if template then template:Clone() else CreateFallbackPiece(name, team)
         SetPieceModelPosition(PieceModel, Piece.pos, team)
         PieceModel.Name = tostring(id)
         PieceModel.Color = TeamColors[team]
@@ -150,7 +171,7 @@ function BoardClass:Render3D()
         i += 1
     end
 
-    local skin = PieceSkins:FindFirstChild("Evil Doodles") :: Folder
+    local skin = if PieceSkins then PieceSkins:FindFirstChild("Evil Doodles") :: Folder? else nil
     for id, Piece in self.piecesId do
         self:RenderPiece(Piece, id, skin)
     end

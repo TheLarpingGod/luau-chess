@@ -11,7 +11,6 @@ local BoardClient = require(Client.BoardClient)
 local MatchClient = {}
 
 function MatchClient.fromServerData(MId:string, rules:BoardTypes.Rules, ...)
-    print(MId)
     local Board = BoardClient.new(...)
 
     LocalData.Matches[MId] = {
@@ -42,10 +41,6 @@ end
 function MatchClient.OnMove(MId:string, PId:number, target:number, moveName:BoardTypes.MoveName)
     local Match = LocalData.Matches[MId]
     if not Match then error("Client Desync") end
-
-    if Match.Board.enPassant == target then
-        warn("yooooo")
-    end
 
     Match.Board:MakeMove(PId, target, moveName)
 end

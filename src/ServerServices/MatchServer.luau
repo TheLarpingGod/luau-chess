@@ -17,7 +17,7 @@ local PieceString = ";%d|%s|%d|%s"
 local Chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
 local PlayerDataTemp = ServerData.PlayerDataTemp
-local OngoingMathes = ServerData.OngoingMathes
+local OngoingMatches = ServerData.OngoingMatches
 
 local MatchService = {}
 
@@ -48,12 +48,11 @@ end
 
 function MatchService.EndMatch(Match:ServerTypes.Match)
     --MatchesDataStore:SetAsync(Match.Id, Result)
-    OngoingMathes[Match.Id] = nil
+    OngoingMatches[Match.Id] = nil
     FireAllMatchPlrs(Match, "EndMatch", {})
 end
 
 function MatchService.RemovePiece(Match:ServerTypes.Match, PId:number)
-    print(Match.Board.piecesId[PId])
 	Match.Board:RemovePiece(PId)
 	FireAllMatchPlrs(Match, "RemovePiece", PId)
 end
@@ -96,7 +95,7 @@ function MatchService.new(
         }
     end
 
-    OngoingMathes[id] = self
+    OngoingMatches[id] = self
 
     --Sending to clients
     local PiecesString = ""

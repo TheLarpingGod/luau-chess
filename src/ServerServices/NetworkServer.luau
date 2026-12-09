@@ -38,7 +38,7 @@ end
 
 function NetworkServer.BindToPacket(PacketName:string, func:(Player:Player, ...any) -> ()):RBXScriptConnection
 	local Remote = RegisteredPacketsRemotesFolder:FindFirstChild(PacketName) :: RemoteEvent
-	if not Remote then error(`Packet with the name of {PacketName} is not valid, cosider registering it first`, 0) end
+	if not Remote then error(`Packet with the name of {PacketName} is not valid, consider registering it first`, 0) end
 
 	return Remote.OnServerEvent:Connect(func)
 end
@@ -49,7 +49,7 @@ end
 <strong>Note: Should be called only after every Packet has been registered
 ]]
 function NetworkServer.Start()
-	if started then	error("NetworkServer Module is alredy running", 0) end
+	if started then	error("NetworkServer Module is already running", 0) end
 	
 	started = true
 	table.freeze(RegisteredPacketsRemotes)

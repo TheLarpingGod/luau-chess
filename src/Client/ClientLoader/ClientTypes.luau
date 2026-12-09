@@ -15,7 +15,7 @@ export type Board = typeof(setmetatable({} :: {
     DestroyPiece:(self:Board, PId:number) -> (),
     Render3D:(self:Board) -> Model,
     AddPiece:(self:Board, PId:number, name:BoardTypes.PieceName, team:BoardTypes.team, pos:number) -> (),
-    RenderPiece:(self:Board, Piece:BoardTypes.Piece, PId:number, SkinFolder:Folder) -> (),
+    RenderPiece:(self:Board, Piece:BoardTypes.Piece, PId:number, SkinFolder:Folder?) -> (),
     SelectSquare:(self:Board, pos:number, Match:Match) -> (),
 }, {} :: BoardTypes.BoardShared)) & BoardTypes.BoardShared
 
