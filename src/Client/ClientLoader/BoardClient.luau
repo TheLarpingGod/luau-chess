@@ -132,8 +132,8 @@ function BoardClass:SelectSquare(pos:number, Match:ClientTypes.Match)
         for i = 1, moveCount do
             local targetPos = legalPositions[i]
             LegalSquares[targetPos] = legalTypes[i]
-            local y = bit32.band(targetPos, 0xFFFF)
-            local x = bit32.rshift(targetPos, 16)
+            local x = targetPos//65536
+            local y = targetPos-x*65536
             if Model then
                 local HighlightCircle = Instance.fromExisting(SquareHighlightCircle)
                 HighlightCircle.Position = Vector3.new(x*2, 3.1, y*2)

@@ -40,7 +40,7 @@ local function GenMoves
 	local tX = TDir.x
 	local tY = TDir.y
 
-	local absY = bit32.band(absP, 0xFFFF)
+	local absY = absP%65536
 	local absX = absP-absY
 
 	local count = 0
@@ -112,7 +112,7 @@ function Board:GetLegalMoves(pieceId, rules, outPos, outTypes)
 	local count = GenMoves(team, pos, name, piecesPos, self.size, false, TDir, movesPos, movesType)
 	if name == "p" then
 		local dirY = TDir.y
-		local y = bit32.band(pos, 0xFFFF)
+		local y = pos%65536
 		local enPassant = self.enPassant
 		if y == 4.5 - 2.5 * dirY and y + 2 * dirY <= self.size.y and not piecesPos[pos + dirY] and not piecesPos[pos + 2 * dirY] then
 			count += 1
