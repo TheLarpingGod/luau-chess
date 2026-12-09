@@ -1,4 +1,6 @@
 --!strict
+--!optimize 2
+--!native
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BoardTypes = require(ReplicatedStorage.Types.BoardTypes)
@@ -23,37 +25,44 @@ local function d
 		recursive = recursive,
 		type = moveType or "both",
 		sideBased = sideBased,
-		stepX = if recStepSize then recStepSize[1] else offset[1]*65536,
+		stepX = if recStepSize then recStepSize[1]*65536 else offset[1]*65536,
 		stepY = if recStepSize then recStepSize[2] else offset[2]
 	} :: Direction
 end
 
 local moveTypes = {
-	["both"] = @native function(list, pieces, pos, team)
-		if pieces[pos] then
-			if pieces[pos].team == team then return false end
-			list[pos] = true
-			return false
-		else
-			list[pos] = true
-			return true
+	["both"] = function(movesPos:{number}, movesType:{BoardTypes.MoveName}, count:number, pieces:{[number]:BoardTypes.Piece}, pos:number, team:BoardTypes.team?)
+		local target = pieces[pos]
+		if target then
+			if target.team == team then return false, count end
+			count += 1
+			movesPos[count] = pos
+			movesType[count] = true
+			return false, count
 		end
+		count += 1
+		movesPos[count] = pos
+		movesType[count] = true
+		return true, count
 	end,
-	["attack"] = @native function(list, pieces, pos, team)
-		if pieces[pos] and pieces[pos].team ~= team then
-			list[pos] = true
-			return false
-		else return false end
-	end,
-	["move"] = @native function(list, pieces, pos)
-		if pieces[pos] then return false
-		else
-			list[pos] = true
-			return true
+	["attack"] = function(movesPos:{number}, movesType:{BoardTypes.MoveName}, count:number, pieces:{[number]:BoardTypes.Piece}, pos:number, team:BoardTypes.team?)
+		local target = pieces[pos]
+		if target and target.team ~= team then
+			count += 1
+			movesPos[count] = pos
+			movesType[count] = true
 		end
+		return false, count
+	end,
+	["move"] = function(movesPos:{number}, movesType:{BoardTypes.MoveName}, count:number, pieces:{[number]:BoardTypes.Piece}, pos:number)
+		if pieces[pos] then return false, count end
+		count += 1
+		movesPos[count] = pos
+		movesType[count] = true
+		return true, count
 	end
 } :: {
-	[moveType|string]: (list:{any}, pieces:{BoardTypes.Piece}, pos:number, team:BoardTypes.team?) -> boolean
+	[moveType|string]: (movesPos:{number}, movesType:{BoardTypes.MoveName}, count:number, pieces:{[number]:BoardTypes.Piece}, pos:number, team:BoardTypes.team?) -> (boolean, number)
 }
 
 return {

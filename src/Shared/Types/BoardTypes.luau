@@ -35,7 +35,13 @@ export type BoardShared = {
 	
 	ChangePiecePos:(self:BoardShared, piece:Piece, target:number) -> (),
 	RemovePiece:(self:BoardShared, id:number) -> (),
-	GetLegalMoves:(self:BoardShared, id:number, rules:Rules) -> {MoveName},
+	GetLegalMoves:(
+		self:BoardShared,
+		id:number,
+		rules:Rules,
+		outPos:{number}?,
+		outTypes:{MoveName}?
+	) -> ({number}, {MoveName}, number),
 	GetNextTurn:(self:BoardShared, teamCount:number) -> string,
 	DoMove:(self:BoardShared, piece:Piece, target:number, moveName:MoveName) -> ()
 }

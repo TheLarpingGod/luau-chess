@@ -126,13 +126,14 @@ function BoardClass:SelectSquare(pos:number, Match:ClientTypes.Match)
         NetworkClient.FireServer("Move", Match.Id, self.SelectedPiece, pos, LegalSquares[pos])
     elseif Piece then
         self.SelectedPiece = Piece.id
-        local LegalMoves = self:GetLegalMoves(Piece.id, Match.Rules)
+        local legalPositions, legalTypes, moveCount = self:GetLegalMoves(Piece.id, Match.Rules)
         local Model = self.Model
         table.clear(LegalSquares)
-        for pos, moveName:BoardTypes.MoveName in LegalMoves do
-            LegalSquares[pos] = moveName
-            local x = pos//65536
-            local y = pos-x*65536
+        for i = 1, moveCount do
+            local targetPos = legalPositions[i]
+            LegalSquares[targetPos] = legalTypes[i]
+            local y = bit32.band(targetPos, 0xFFFF)
+            local x = bit32.rshift(targetPos, 16)
             if Model then
                 local HighlightCircle = Instance.fromExisting(SquareHighlightCircle)
                 HighlightCircle.Position = Vector3.new(x*2, 3.1, y*2)

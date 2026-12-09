@@ -1,4 +1,6 @@
 --!strict
+--!optimize 2
+--!native
 --Services
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -23,41 +25,48 @@ local find = table.find :: <V>({V}, V, number?) -> number
 local Directions = PieceMoves.Directions
 local moveTypes = PieceMoves.moveTypes
 
+-- Reused across calls to avoid per-call table allocations when callers omit out tables
+local scratchPos = table.create(64) :: {number}
+local scratchTypes = table.create(64) :: {Types.MoveName}
+
 --Local Functions
 
-@native
 local function GenMoves
-	(team:BoardTypes.team, absP:number, name:BoardTypes.PieceName, piecesPos:{Types.Piece}, size:vector, isRTS:boolean, TDir:vector)
-	local sizeX, sizeY = size.x*65536, size.y
-	local maxDist = math.max(sizeX, sizeY)-1
+	(team:BoardTypes.team, absP:number, name:BoardTypes.PieceName, piecesPos:{[number]:Types.Piece}, size:vector, isRTS:boolean, TDir:vector, movesPos:{number}, movesType:{Types.MoveName}): number
+	local rawSizeX = size.x
+	local sizeX, sizeY = rawSizeX*65536, size.y
+	local maxDist = math.max(rawSizeX, sizeY)-1
 
 	local tX = TDir.x
 	local tY = TDir.y
 
-	local absY = absP%65536
+	local absY = bit32.band(absP, 0xFFFF)
 	local absX = absP-absY
-	
-	local moves = {}
+
+	local count = 0
 	for _, direction in Directions[name] do
 		local addToListIfLegal = if isRTS and direction.type == "attack" then moveTypes["both"] else moveTypes[direction.type]
 		local offX = absX + direction.offX
 		local offY = absY + if direction.sideBased then direction.offY * tY else direction.offY
-		
+
 		if direction.recursive then
 			local stepX = direction.stepX
 			local stepY = direction.stepY
 			if direction.sideBased then stepX *= tX; stepY *= tY end
-			for i = 1, maxDist do
+			for _ = 1, maxDist do
 				if offX < 1 or offY < 1 or offX > sizeX or offY > sizeY then break end
-				if addToListIfLegal(moves, piecesPos, offX+offY, team) then offX += stepX; offY += stepY
+				local canContinue, newCount = addToListIfLegal(movesPos, movesType, count, piecesPos, offX+offY, team)
+				count = newCount
+				if canContinue then offX += stepX; offY += stepY
 				else break end
 			end
 		elseif offX > 0 and offY > 0 and offX <= sizeX and offY <= sizeY then
-			addToListIfLegal(moves, piecesPos, offX+offY, team)
+			local _, newCount = addToListIfLegal(movesPos, movesType, count, piecesPos, offX+offY, team)
+			count = newCount
 		end
 	end
-	
-	return moves
+
+	return count
 end
 
 --Board
@@ -90,7 +99,7 @@ function Board:RemovePiece(id:number)
 	self.piecesId[id] = nil
 end
 
-function Board:GetLegalMoves(pieceId, rules)
+function Board:GetLegalMoves(pieceId, rules, outPos, outTypes)
 	local Piece = self.piecesId[pieceId]
 	local name = Piece.name
 	local team = Piece.team
@@ -98,16 +107,24 @@ function Board:GetLegalMoves(pieceId, rules)
 	local piecesPos = self.piecesPos
 	local TDir = TeamsDirections[team]
 
-	local semiLegalMoves = GenMoves(team, pos, name, piecesPos, self.size, false, TDir)
+	local movesPos = outPos or scratchPos
+	local movesType = outTypes or scratchTypes
+	local count = GenMoves(team, pos, name, piecesPos, self.size, false, TDir, movesPos, movesType)
 	if name == "p" then
 		local dirY = TDir.y
-		if pos%65536 == 4.5 - 2.5 * dirY and semiLegalMoves[pos+1*dirY] and not piecesPos[pos+2*dirY] then
-			semiLegalMoves[pos+2*dirY] = "longP"
-		elseif self.enPassant and (self.enPassant == pos+dirY-65536 or self.enPassant == pos+dirY+65536) then
-			semiLegalMoves[self.enPassant] = self.enPassant-dirY
+		local y = bit32.band(pos, 0xFFFF)
+		local enPassant = self.enPassant
+		if y == 4.5 - 2.5 * dirY and y + 2 * dirY <= self.size.y and not piecesPos[pos + dirY] and not piecesPos[pos + 2 * dirY] then
+			count += 1
+			movesPos[count] = pos + 2 * dirY
+			movesType[count] = "longP"
+		elseif enPassant and (enPassant == pos + dirY - 65536 or enPassant == pos + dirY + 65536) then
+			count += 1
+			movesPos[count] = enPassant
+			movesType[count] = enPassant - dirY
 		end
 	end
-	return semiLegalMoves
+	return movesPos, movesType, count
 end
 
 function Board:GetNextTurn(teamCount:number)
