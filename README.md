@@ -54,7 +54,7 @@
 
 ### Интерфейс генерации
 
-```lua
+```luau
 Board:GetLegalMoves(pieceId, rules, outPos?, outTypes?) -> (movesPos, movesType, count)
 ```
 
@@ -88,7 +88,7 @@ Board:GetLegalMoves(pieceId, rules, outPos?, outTypes?) -> (movesPos, movesType,
 
 Бенчмарк выключен по умолчанию. В `src/Server/Benchmark.server.luau` установите:
 
-```lua
+```luau
 local ENABLED = true
 ```
 
