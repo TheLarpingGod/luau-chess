@@ -160,5 +160,3 @@ src/
   Client/   → ReplicatedFirst
     ClientLoader/               рендер, ввод, подсветка, сетевой слой
 ```
-
-`--!strict` включён в 15 из 25 модулей, включая `BoardClass`, `DefaultMoves`, серверную и клиентскую логику.
